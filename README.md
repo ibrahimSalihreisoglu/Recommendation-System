@@ -18,7 +18,7 @@ Armut hizmet platformunun kullanıcı verisi üzerinde **Birliktelik Kuralı Ana
 ### Metodoloji
 1. **Veri Hazırlama:** ServiceId + CategoryId → Hizmet, UserId + Ay → SepetID
 2. **Pivot Table:** Sepet × Hizmet tablosu (0/1)
-3. **Birliktelik Kuralları:** Support, Confidence, Lift hesaplama
+3. **Birliktelik Kuralları:** Support, Confidence, Lift hesaplama. Tekil hizmet destekleri tüm sepetleri (tek hizmetli sepetler dahil) kapsar.
 4. **Öneri:** `arl_recommender` fonksiyonu ile hizmet önerisi
 
 ### Sonuç
@@ -106,9 +106,9 @@ MovieLens tarafından sağlanan veri seti 138.493 kullanıcı ve 27.278 film üz
 - En yüksek weighted score'a sahip 5 film önerildi
 
 #### Item-Based Recommendation (5 film)
-- Kullanıcının 5 puan verdiği en güncel film seçildi
-- Bu film ile diğer filmlerin korelasyonu hesaplandı
-- En yüksek korelasyona sahip 5 film önerildi
+- Kullanıcının en güncel puan verdiği film referans alınır.
+- Bu film ile diğer filmlerin korelasyonu hesaplanır.
+- Kullanıcının daha önce izlediği/puanladığı filmler öneri listesinden çıkarılır.
 
 #### Sonuç: Hybrid (10 film)
 - User-Based 5 film + Item-Based 5 film = **10 film önerisi**
@@ -122,7 +122,7 @@ MovieLens tarafından sağlanan veri seti 138.493 kullanıcı ve 27.278 film üz
 
 ```bash
 pip install pandas
-python hybrid_recommender.py
+python hybrid-recommender.py
 ```
 
 
@@ -178,6 +178,8 @@ python hybrid_recommender.py
 
 
 ## 📥 Veri Seti / Dataset
+
+Not: `rating.csv` `.gitignore` içindedir ve depoya dahil değildir. MovieLens dosyalarını indirip `movie.csv` ve `rating.csv` adlarıyla proje köküne yerleştirin.
 
 📎 [Movie Veri Setleri - Kaggle](https://www.kaggle.com/datasets/ibrahimsalihreisolu/movie-rating)
 
