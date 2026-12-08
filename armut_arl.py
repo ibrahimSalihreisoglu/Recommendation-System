@@ -1,10 +1,12 @@
+from pathlib import Path
+
 import pandas as pd
 from collections import Counter
 from itertools import combinations
 
 
 # VERİYİ OKU
-df = pd.read_csv("armut_data.csv")
+df = pd.read_csv(Path(__file__).resolve().parent / "armut_data.csv")
 
 
 # HİZMET OLUŞTUR → "ServiceId_CategoryId"
@@ -19,7 +21,7 @@ df["SepetID"] = df["UserId"].astype(str) + "_" + df["CreateDate"].dt.to_period("
 # ADIM 1: PİVOT TABLE
 # satır: sepet, sütun: hizmet, değer: 0 veya 1
 pivot = df.groupby(["SepetID", "Hizmet"])["Hizmet"].count().unstack().fillna(0)
-pivot = pivot.map(lambda x: 1 if x > 0 else 0)
+pivot = (pivot > 0).astype("int8")
 print(pivot.iloc[:5, :5])
 
 # ADIM 2: BİRLİKTELİK KURALLARI
