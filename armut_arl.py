@@ -1,10 +1,12 @@
+from pathlib import Path
+
 import pandas as pd
 from collections import Counter
 from itertools import combinations
 
 
 # VERİYİ OKU
-df = pd.read_csv("armut_data.csv")
+df = pd.read_csv(Path(__file__).resolve().parent / "armut_data.csv")
 
 
 # HİZMET OLUŞTUR → "ServiceId_CategoryId"
@@ -19,7 +21,7 @@ df["SepetID"] = df["UserId"].astype(str) + "_" + df["CreateDate"].dt.to_period("
 # ADIM 1: PİVOT TABLE
 # satır: sepet, sütun: hizmet, değer: 0 veya 1
 pivot = df.groupby(["SepetID", "Hizmet"])["Hizmet"].count().unstack().fillna(0)
-pivot = pivot.map(lambda x: 1 if x > 0 else 0)
+pivot = (pivot > 0).astype("int8")
 print(pivot.iloc[:5, :5])
 
 # ADIM 2: BİRLİKTELİK KURALLARI
@@ -31,14 +33,17 @@ for sid, row in pivot.iterrows():
     if len(items) > 1:
         sepetler.append(items)
 
-# her hizmetin ve her çiftin kaç sepette geçtiğini say
+# Tekil hizmet destekleri tum sepetlerden hesaplanir (tek hizmetli sepetler dahil).
+# Cift destekleri yalnizca en az iki hizmet iceren sepetlerden gelir.
 tek = Counter()
 cift = Counter()
-for s in sepetler:
-    for i in s:
-        tek[i] += 1
-    for p in combinations(sorted(s), 2):
-        cift[p] += 1
+for _, row in pivot.iterrows():
+    items = set(row[row == 1].index)
+    for item in items:
+        tek[item] += 1
+    if len(items) > 1:
+        for pair in combinations(sorted(items), 2):
+            cift[pair] += 1
 
 # kuralları hesapla
 toplam = len(pivot)
@@ -48,7 +53,10 @@ for (a, b), n in cift.items():
     kurallar.append({"Onceki": a, "Sonraki": b, "support": sup, "confidence": n/tek[a], "lift": (n/tek[a]) / (tek[b]/toplam)})
     kurallar.append({"Onceki": b, "Sonraki": a, "support": sup, "confidence": n/tek[b], "lift": (n/tek[b]) / (tek[a]/toplam)})
 
-rules = pd.DataFrame(kurallar).sort_values("lift", ascending=False)
+rules = pd.DataFrame(kurallar)
+if rules.empty:
+    raise ValueError("Birliktelik kurali olusturulamadi; sepet ve hizmet verisini kontrol edin.")
+rules = rules.sort_values(["lift", "confidence", "support"], ascending=False)
 print(rules.head(10).to_string(index=False))
 
 
