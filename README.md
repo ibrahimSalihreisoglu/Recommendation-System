@@ -1,10 +1,10 @@
 # Recommendation Systems
 
-This repository contains two recommendation projects: an association-rule-based service recommender for Armut and a hybrid movie recommender built with user-based and item-based collaborative filtering.
+This repository demonstrates two complementary recommendation approaches: market-basket association rules for cross-selling services on Armut, and a hybrid movie recommender combining user-based and item-based collaborative filtering. It covers transaction preparation, recommendation logic, similarity scoring and interpretable recommendation examples.
 
 ---
 
-## 1. Armut Service Recommendation — Association Rule Learning
+## 1. Armut Service Recommendations — Association Rule Learning
 
 ### Overview
 
