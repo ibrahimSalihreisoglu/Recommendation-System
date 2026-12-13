@@ -1,9 +1,14 @@
 name: Recommendation validation
+
 on:
   push:
-    branches: [portfolio/recommender-quality-fixes]
+    branches: [main, "portfolio/**"]
   pull_request:
+    branches: [main]
   workflow_dispatch:
+
+permissions:
+  contents: read
 
 jobs:
   validate:
@@ -13,9 +18,9 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
-          python-version: '3.11'
+          python-version: "3.11"
       - name: Install dependencies
-        run: python -m pip install "pandas>=2.0,<3.0"
+        run: python -m pip install -r requirements.txt
       - name: Compile scripts
         run: python -m py_compile hybrid-recommender.py armut_arl.py test_recommender.py
       - name: Test hybrid recommender on synthetic ratings
