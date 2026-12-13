@@ -29,8 +29,10 @@ for uid in range(1, 7):
 ratings = pd.DataFrame(rows)
 user_id, seed, recs = module.recommend(movies, ratings, user_id=1, n_user=2, n_item=2)
 assert user_id == 1
-assert seed == 3
+# User 1's latest five-star-rated movie is movie 2 (movie 3 is rated 3).
+assert seed == 2
 assert set(recs["movieId"]).isdisjoint({1, 2, 3})
 assert recs["movieId"].is_unique
 assert set(recs["title"]).issubset(set(movies["title"]))
+assert (recs["score"] > 0).all()
 print("Hybrid recommender synthetic smoke test passed")
